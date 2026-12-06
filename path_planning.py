@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import road
 from scipy.ndimage import distance_transform_edt
+from time import perf_counter, process_time
 
 # Build map
 map, start, goal = road.track()
@@ -14,7 +15,7 @@ distance = distance_transform_edt(map == 0)
 grid_map = GridMap(distance < buffer_cells)
 
 # Check path planning algorithm
-alg = 'A*'  # Options: 'A*', 'Dijkstra', 'RRT', 'APF'
+alg = 'RRT'  # Options: 'A*', 'Dijkstra', 'RRT', 'APF'
 if alg == 'A*':
     path_planner = pp.AStarPlanner(grid_map)
 elif alg == 'Dijkstra':
@@ -24,9 +25,26 @@ elif alg == 'RRT':
 elif alg == 'APF':
     path_planner = pp.APFPlanner(grid_map)
 
-# Plan path
-path, _ = path_planner.plan(start, goal)
-path = np.array(path)
+# Plan path and measure time
+
+wall_start = perf_counter()
+cpu_start = process_time()
+
+path, explored = path_planner.plan(start, goal)
+print(f"Explored entries: {len(explored)}")
+cpu_seconds = process_time() - cpu_start
+elapsed_seconds = perf_counter() - wall_start
+
+print(f"Planning time: {elapsed_seconds:.4f} s")
+print(f"CPU time: {cpu_seconds:.4f} s")
+
+path = np.asarray(path, dtype=float)
+
+# Differences between consecutive (row, column) positions.
+steps = np.diff(path, axis=0)
+distance_metres = np.linalg.norm(steps, axis=1).sum() * road.CELL_SIZE
+
+print(f"Path distance: {distance_metres:.2f} m")
 
 #Plot results
 map = 1 - map
@@ -53,5 +71,3 @@ plt.scatter(goal[1], goal[0], color = 'red', label = 'Goal')
 plt.plot(path[:, 1], path[:, 0], color = 'blue', linewidth = 2, label = 'Path')
 plt.legend()
 plt.show()
-
-    

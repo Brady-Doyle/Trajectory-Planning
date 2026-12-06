@@ -5,7 +5,7 @@ CELL_SIZE = 0.1 # meters
 MAP_SIZE_METRES = 10
 BUFFER = round(1.7 / 2)  # meters 
 
-LANE_WIDTH_METRES = 4
+LANE_WIDTH_METRES = 8
 WALL_WIDTH_METRES = 0.5
 
 SIZE = round(MAP_SIZE_METRES / CELL_SIZE)
@@ -18,13 +18,11 @@ LEFT_WALL = MIDDLE - LANE_WIDTH // 2
 RIGHT_WALL = LEFT_WALL + LANE_WIDTH
 
 # Obstacle Constants
-OBSTACLE_SIZE = round(0.2 / CELL_SIZE)     # A 1 m × 1 m box, centred in the entrance straight
+OBSTACLE_SIZE = round( 2*BUFFER/ CELL_SIZE)  # 2*buffer is the size of 1 car
 
 def add_obstacles(map):
-
-    row = MIDDLE - OBSTACLE_SIZE // 2
-    col = SIZE // 4 - OBSTACLE_SIZE // 2
-
+    row = SIZE - MIDDLE - OBSTACLE_SIZE // 2
+    col = SIZE - MIDDLE - OBSTACLE_SIZE // 2
     map[row:row + OBSTACLE_SIZE, col:col + OBSTACLE_SIZE] = 1
     
     return map
@@ -78,12 +76,13 @@ def track():
 
     empty_map = np.zeros((SIZE, SIZE))
     straight_map, _, _ = straight()
+    straight_map1, _, _ = straight()
     left_map, _, _ = left()
     right_map, _, _ = right()
 
     map = np.block([
         [straight_map, right_map],
-        [straight_map, add_obstacles(left_map)],
+        [add_obstacles(straight_map1), left_map],
     ])
 
     return map, start, goal
