@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 def path_planning(alg, start, goal):
 
     # Build map
-    map = np.zeros((100, 100), dtype=int)
+    map = np.zeros((1000, 1000), dtype=int)
 
     # Add obstacles
     map[44:45, 10:90] = 1
@@ -22,6 +22,8 @@ def path_planning(alg, start, goal):
         path_planner = pp.DijkstraPlanner(grid_map)
     elif alg == 'RRT':
         path_planner = pp.RRTPlanner(grid_map)
+    elif alg == 'APF':
+        path_planner = pp.APFPlanner(grid_map)
 
     # Plan path
     path, _ = path_planner.plan(start, goal)
@@ -35,5 +37,5 @@ def path_planning(alg, start, goal):
     plt.plot(path[:, 1], path[:, 0], color='blue')
     plt.show()
 
-path_planning('A*', (50, 10), (50, 50))
+path_planning('APF', (50, 10), (50, 50))
     
