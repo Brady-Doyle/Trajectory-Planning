@@ -3,6 +3,7 @@ import numpy as np
 # Road constants
 CELL_SIZE = 0.1 # meters
 MAP_SIZE_METRES = 10
+BUFFER = round(1.7 / 2)  # meters 
 
 LANE_WIDTH_METRES = 4
 WALL_WIDTH_METRES = 0.5
@@ -17,7 +18,16 @@ LEFT_WALL = MIDDLE - LANE_WIDTH // 2
 RIGHT_WALL = LEFT_WALL + LANE_WIDTH
 
 # Obstacle Constants
-OBSTACLE_SIZE = round(1.0 / CELL_SIZE)
+OBSTACLE_SIZE = round(0.2 / CELL_SIZE)     # A 1 m × 1 m box, centred in the entrance straight
+
+def add_obstacles(map):
+
+    row = MIDDLE - OBSTACLE_SIZE // 2
+    col = SIZE // 4 - OBSTACLE_SIZE // 2
+
+    map[row:row + OBSTACLE_SIZE, col:col + OBSTACLE_SIZE] = 1
+    
+    return map
 
 def straight():
     start = (MIDDLE, 0)
@@ -73,7 +83,7 @@ def track():
 
     map = np.block([
         [straight_map, right_map],
-        [straight_map, left_map],
+        [straight_map, add_obstacles(left_map)],
     ])
 
     return map, start, goal
